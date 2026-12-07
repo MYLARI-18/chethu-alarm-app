@@ -1,0 +1,37 @@
+name: Build Chethu Alarm APK
+
+on:
+  push:
+    paths:
+      - 'chethu_alarm_android_project.zip'
+      - '.github/workflows/build-from-zip.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract Android project
+        run: |
+          unzip -o chethu_alarm_android_project.zip -d android-project
+
+      - name: Build APK
+        working-directory: android-project
+        run: |
+          gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Chethu-Alarm-APK
+          path: android-project/app/build/outputs/apk/debug/app-debug.apk
